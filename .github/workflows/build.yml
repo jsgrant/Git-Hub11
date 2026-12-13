@@ -34,8 +34,9 @@ jobs:
           set +e
           timeout 3 ./build/GitHub11
           code=$?
-          # 124 = still running when the timeout fired, i.e. the window started fine
-          if [ "$code" -ne 124 ] && [ "$code" -ne 0 ]; then
-            echo "Application exited with code $code"
+          # The app should still be running its event loop when the timeout fires (exit 124).
+          # Any other code, including an early exit 0, means it did not start up normally.
+          if [ "$code" -ne 124 ]; then
+            echo "Application exited early with code $code"
             exit 1
           fi
