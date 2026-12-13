@@ -75,7 +75,11 @@ void MainWindow::openFile()
     ret = avformat_find_stream_info(fmt, nullptr);
     QString text = tr("File: %1\nFormat: %2\n")
                        .arg(path, QString::fromUtf8(fmt->iformat->long_name));
-    if (ret >= 0) {
+    if (ret < 0) {
+        char err[AV_ERROR_MAX_STRING_SIZE] = {};
+        av_strerror(ret, err, sizeof(err));
+        text += tr("Could not read stream information: %1\n").arg(QString::fromUtf8(err));
+    } else {
         if (fmt->duration != AV_NOPTS_VALUE)
             text += tr("Duration: %1 s\n").arg(double(fmt->duration) / AV_TIME_BASE, 0, 'f', 2);
         text += tr("Streams: %1\n").arg(fmt->nb_streams);
